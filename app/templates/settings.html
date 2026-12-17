@@ -1,0 +1,175 @@
+{% extends "base.html" %} {% block content %}
+<div
+  style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  "
+>
+  <h2 style="margin: 0">⚙️ Настройки провайдера LLM</h2>
+  <a href="/" class="btn btn-secondary">← Назад</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">Текущая конфигурация</div>
+  <div class="card-body">
+    <div
+      style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem"
+    >
+      <div>
+        <div
+          style="
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+          "
+        >
+          Провайдер
+        </div>
+        <div style="font-weight: 600; font-size: 1.1rem">
+          {{ current_provider }}
+        </div>
+      </div>
+      <div>
+        <div
+          style="
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+          "
+        >
+          Модель
+        </div>
+        <div
+          style="
+            font-weight: 600;
+            font-size: 1.1rem;
+            font-family: &quot;SF Mono&quot;, monospace;
+          "
+        >
+          {{ current_model }}
+        </div>
+      </div>
+      <div>
+        <div
+          style="
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+          "
+        >
+          API ключ
+        </div>
+        <div style="font-weight: 600; font-size: 1.1rem">
+          {% if has_api_key %}<span style="color: var(--success)"
+            >✓ Настроен</span
+          >{% else %}<span style="color: var(--warning)">⚠ Не задан</span>{%
+          endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Изменить настройки</div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="mb-3">
+        <label class="form-label">Провайдер</label>
+        <select name="provider" class="form-select">
+          <option value="demo">Demo (учебный режим)</option>
+          <option value="openrouter">OpenRouter (бесплатные модели)</option>
+          <option value="gemini">Gemini (Google AI Studio)</option>
+          <option value="yandex">YandexGPT</option>
+        </select>
+        <div class="small" style="color: var(--text-muted); margin-top: 0.4rem">
+          Demo не требует ключа. OpenRouter — ключ с openrouter.ai/keys
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Модель</label>
+        <input
+          type="text"
+          name="model"
+          class="form-control"
+          value="{{ current_model }}"
+          placeholder="liquid/lfm-3-1.7b:free"
+        />
+        <div class="small" style="color: var(--text-muted); margin-top: 0.4rem">
+          OpenRouter: liquid/lfm-3-1.7b:free, z-ai/glm-5.3:free
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">API ключ</label>
+        <input
+          type="password"
+          name="api_key"
+          class="form-control"
+          placeholder="Оставь пустым, чтобы не менять"
+        />
+        <div class="small" style="color: var(--text-muted); margin-top: 0.4rem">
+          OpenRouter: sk-or-v1-... | Gemini: AIza... | YandexGPT: AQ...
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="font-size: 0.85rem">
+        <strong>💡 Важно:</strong> после сохранения перезапусти сервер:
+        <code
+          style="
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+          "
+          >flask --app app run --debug --port 8080</code
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">📚 Полезные ссылки</div>
+  <div class="card-body">
+    <ul style="list-style: none; padding: 0">
+      <li style="margin-bottom: 0.5rem">
+        <a
+          href="https://openrouter.ai/keys"
+          target="_blank"
+          style="color: var(--accent); text-decoration: none"
+          >OpenRouter → Получить ключ</a
+        >
+      </li>
+      <li style="margin-bottom: 0.5rem">
+        <a
+          href="https://aistudio.google.com/app/apikey"
+          target="_blank"
+          style="color: var(--accent); text-decoration: none"
+          >Google AI Studio → Gemini ключ</a
+        >
+      </li>
+      <li>
+        <a
+          href="https://console.cloud.yandex.ru/"
+          target="_blank"
+          style="color: var(--accent); text-decoration: none"
+          >Yandex Cloud Console</a
+        >
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

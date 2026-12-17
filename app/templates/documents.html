@@ -1,0 +1,277 @@
+{% extends "base.html" %} {% block content %}
+<div
+  style="
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 2rem;
+    align-items: start;
+  "
+>
+  <!-- Левая панель: Загрузка -->
+  <div
+    style="
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: sticky;
+      top: 100px;
+    "
+  >
+    <div
+      style="
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #a1a1aa;
+        margin-bottom: 1rem;
+        font-weight: 600;
+      "
+    >
+      📤 Загрузить документ
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+
+      <div style="margin-bottom: 1rem">
+        <label
+          style="
+            display: block;
+            font-size: 0.85rem;
+            color: #a1a1aa;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+          "
+          >{{ form.file.label.text }}</label
+        >
+        {{ form.file(class="form-control styled-file-input", style="background:
+        rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius:
+        10px; padding: 0.7rem; color: #f5f5f7; width: 100%;") }} {% for error in
+        form.file.errors %}
+        <div style="color: #fca5a5; font-size: 0.8rem; margin-top: 0.5rem">
+          {{ error }}
+        </div>
+        {% endfor %}
+      </div>
+
+      {{ form.submit(class="btn btn-primary", value="Загрузить", style="width:
+      100%; background: #000000; color: #ffffff; border: 1px solid
+      rgba(255,255,255,0.15); padding: 0.75rem; border-radius: 10px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;") }}
+    </form>
+
+    <div
+      style="
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      "
+    >
+      <div
+        style="
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          color: #71717a;
+          margin-bottom: 0.75rem;
+          font-weight: 600;
+        "
+      >
+        Поддерживаемые форматы
+      </div>
+      <div style="font-size: 0.85rem; color: #a1a1aa; line-height: 1.8">
+        <div style="display: flex; align-items: center; gap: 0.5rem">
+          <span style="color: #10b981">✓</span> TXT и текстовые PDF
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem">
+          <span style="color: #10b981">✓</span> До 5 МБ / 20 страниц
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem">
+          <span style="color: #10b981">✓</span> До 20 000 символов
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правая панель: Список документов -->
+  <div>
+    <h2
+      style="
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      "
+    >
+      Ваши документы
+    </h2>
+
+    {% if documents %}
+    <div style="display: flex; flex-direction: column; gap: 0.75rem">
+      {% for doc in documents %}
+      <a
+        href="/document/{{ doc.id }}"
+        style="text-decoration: none; color: inherit; display: block"
+      >
+        <div
+          style="
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+          "
+        >
+          <!-- Анимированная полоска слева -->
+          <div
+            style="
+              position: absolute;
+              left: 0;
+              top: 0;
+              bottom: 0;
+              width: 3px;
+              background: linear-gradient(180deg, #6366f1, #ec4899);
+              opacity: 0;
+              transition: opacity 0.3s;
+            "
+          ></div>
+
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <div style="flex: 1">
+              <div
+                style="
+                  font-weight: 600;
+                  font-size: 1.1rem;
+                  margin-bottom: 0.4rem;
+                  color: #f5f5f7;
+                "
+              >
+                {{ doc.title }}
+              </div>
+              <div style="font-size: 0.85rem; color: #71717a">
+                {{ doc.original_name }} ·
+                <span style="color: #6366f1; font-weight: 500"
+                  >{{ doc.status.value }}</span
+                >
+              </div>
+            </div>
+            <div
+              style="
+                color: #71717a;
+                font-size: 1.5rem;
+                transition: transform 0.3s;
+              "
+            >
+              →
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div
+      style="
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 4rem 2rem;
+        text-align: center;
+      "
+    >
+      <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.3">📂</div>
+      <div
+        style="
+          font-weight: 600;
+          font-size: 1.2rem;
+          margin-bottom: 0.5rem;
+          color: #f5f5f7;
+        "
+      >
+        Документов пока нет
+      </div>
+      <div style="font-size: 0.9rem; color: #71717a">
+        Загрузите первый TXT или PDF файл слева
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  /* Hover-эффекты для карточек документов */
+  a[style*="text-decoration: none"] > div:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    transform: translateX(4px);
+  }
+
+  a[style*="text-decoration: none"] > div:hover > div:first-child {
+    opacity: 1 !important;
+  }
+
+  a[style*="text-decoration: none"]
+    > div:hover
+    > div:last-child
+    > div:last-child {
+    transform: translateX(4px);
+  }
+
+  /* Hover для кнопки загрузки */
+  input[type="submit"]:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+  /* Чёрная кнопка загрузки */
+  input[type="submit"] {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  }
+  input[type="submit"]:hover {
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  }
+  input[type="submit"]:active {
+    transform: translateY(0);
+  }
+
+  /* Тёмная нативная кнопка "Выберите файл" */
+  .styled-file-input::file-selector-button {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 0.4rem 0.9rem;
+    margin-right: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .styled-file-input::file-selector-button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .styled-file-input {
+    color: #f5f5f7;
+  }
+</style>
+{% endblock %}
